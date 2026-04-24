@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Behavior Prediction Dashboard | Smart ML System</title>
+  <meta name="description" content="Real-time user behavior prediction dashboard — monitor churn, fraud, and engagement with live ML model metrics and drift alerts." />
+  <link rel="stylesheet" href="index.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<!-- Animated background blobs -->
+<div class="mesh-container">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div class="app">
+
+  <!-- ══ Header ══════════════════════════════════════════════════════════ -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">🧠</div>
+        <div>
+          <div class="logo-text">Behavior<span>Predict</span></div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <span class="refresh-time" id="last-refresh">—</span>
+        <div class="status-badge" id="system-status">
+          <div class="status-dot"></div>
+          <span id="status-text">Connecting…</span>
+        </div>
+        <button class="btn-icon" id="btn-refresh" title="Refresh now" onclick="fetchAll()">⟳</button>
+        <button class="btn-icon" id="btn-drift"   title="Run drift check" onclick="runDriftCheck()">📡</button>
+        <button class="btn-icon" id="btn-retrain" title="Trigger retrain"  onclick="triggerRetrain()">🔁</button>
+        <button class="btn-icon" id="btn-docs"    title="API Docs" onclick="window.open('/docs')">📖</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ Main ════════════════════════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- Prediction Score Rings -->
+    <div class="fade-up delay-1">
+      <div class="section-title">Live Prediction Scores</div>
+      <div class="prediction-grid">
+
+        <!-- Churn -->
+        <div class="card pred-card">
+          <div class="pred-ring ring-churn" id="ring-churn">
+            <svg viewBox="0 0 130 130" width="130" height="130">
+              <circle class="ring-bg" cx="65" cy="65" r="54"/>
+              <circle class="ring-fg" id="ring-fg-churn" cx="65" cy="65" r="54"
+                stroke-dasharray="339" stroke-dashoffset="339"/>
+            </svg>
+            <div class="pred-ring-value">
+              <div class="pct" id="val-churn">—</div>
+              <div class="unit">risk</div>
+            </div>
+          </div>
+          <div class="pred-title">Churn Risk</div>
+          <div class="pred-subtitle">Probability of user leaving</div>
+          <div class="pred-label badge-red" id="label-churn">—</div>
+        </div>
+
+        <!-- Fraud -->
+        <div class="card pred-card">
+          <div class="pred-ring ring-fraud" id="ring-fraud">
+            <svg viewBox="0 0 130 130" width="130" height="130">
+              <circle class="ring-bg" cx="65" cy="65" r="54"/>
+              <circle class="ring-fg" id="ring-fg-fraud" cx="65" cy="65" r="54"
+                stroke-dasharray="339" stroke-dashoffset="339"/>
+            </svg>
+            <div class="pred-ring-value">
+              <div class="pct" id="val-fraud">—</div>
+              <div class="unit">risk</div>
+            </div>
+          </div>
+          <div class="pred-title">Fraud Detection</div>
+          <div class="pred-subtitle">Anomalous behaviour score</div>
+          <div class="pred-label badge-amber" id="label-fraud">—</div>
+        </div>
+
+        <!-- Engagement -->
+        <div class="card pred-card">
+          <div class="pred-ring ring-engage">
+            <svg viewBox="0 0 130 130" width="130" height="130">
+              <circle class="ring-bg" cx="65" cy="65" r="54"/>
+              <circle class="ring-fg" id="ring-fg-engage" cx="65" cy="65" r="54"
+                stroke-dasharray="339" stroke-dashoffset="339"/>
+            </svg>
+            <div class="pred-ring-value">
+              <div class="pct" id="val-engage">—</div>
+              <div class="unit">score</div>
+            </div>
+          </div>
+          <div class="pred-title">Engagement Score</div>
+          <div class="pred-subtitle">User activity & interaction level</div>
+          <div class="pred-label badge-green" id="label-engage">—</div>
+        </div>
+
+      </div><!-- /prediction-grid -->
+    </div>
+
+    <!-- KPI Metrics Row -->
+    <div class="fade-up delay-2">
+      <div class="section-title">Model Performance KPIs</div>
+      <div class="metric-grid" id="kpi-grid">
+        <!-- Populated by JS -->
+        <div class="card metric-card skeleton" style="height:140px"></div>
+        <div class="card metric-card skeleton" style="height:140px"></div>
+        <div class="card metric-card skeleton" style="height:140px"></div>
+        <div class="card metric-card skeleton" style="height:140px"></div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row fade-up delay-3">
+      <div class="card chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Prediction Trends (Last 7 Days)</div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent-red)"></div>Churn</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent-amber)"></div>Fraud</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent-emerald)"></div>Engagement</div>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="trend-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Risk Distribution</div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="dist-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom row: Predictions Table + Alerts -->
+    <div class="bottom-row fade-up delay-4">
+
+      <!-- Predictions Table -->
+      <div class="card" style="padding:1.25rem">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <div class="section-title" style="margin:0">Recent Predictions</div>
+          <select id="filter-model" onchange="filterTable(this.value)"
+            style="background:rgba(0,0,0,0.4); border:1px solid var(--glass-border);
+                   color:var(--text-medium); border-radius:var(--radius-md);
+                   padding:0.3rem 0.6rem; font-size:12px; cursor:pointer;">
+            <option value="">All Models</option>
+            <option value="churn">Churn</option>
+            <option value="fraud">Fraud</option>
+            <option value="engagement">Engagement</option>
+          </select>
+        </div>
+        <div class="table-container">
+          <table id="predictions-table">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Model</th>
+                <th>Score</th>
+                <th>Label</th>
+                <th>Version</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="table-body">
+              <tr><td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-icon">⏳</div>
+                  <p>Loading predictions…</p>
+                </div>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Alerts Feed -->
+      <div class="card" style="padding:1.25rem">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <div class="section-title" style="margin:0">Active Alerts</div>
+          <span id="alert-count" class="badge badge-red" style="font-size:10px; border-radius:99px; padding:2px 8px; background:rgba(255,42,95,0.2); color:var(--accent-red)">0</span>
+        </div>
+        <div class="alerts-grid" id="alerts-feed">
+          <div class="empty-state">
+            <div class="empty-icon">✅</div>
+            <p>No active alerts</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /bottom-row -->
+
+    <!-- MLOps Insights Row -->
+    <div class="charts-row fade-up delay-4" style="margin-top: 1.5rem;">
+      <!-- SHAP Explainability -->
+      <div class="card chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Explainable AI (Local Feature Importance)</div>
+          <div class="chart-legend">
+            <div class="legend-item" style="font-family:'JetBrains Mono',monospace; font-size:11px" id="shap-target-id">Select a prediction</div>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="shap-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Hyperparameter Tuning -->
+      <div class="card chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Hyperparameter Tuning Landscape</div>
+          <select id="filter-tuning" onchange="fetchTuning(this.value)"
+            style="background:rgba(0,0,0,0.4); border:1px solid var(--glass-border);
+                   color:var(--text-medium); border-radius:var(--radius-md);
+                   padding:0.2rem 0.5rem; font-size:11px; cursor:pointer;">
+            <option value="churn">Churn</option>
+            <option value="fraud">Fraud</option>
+            <option value="engagement">Engagement</option>
+          </select>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="tuning-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Model Info -->
+    <div class="fade-up delay-4">
+      <div class="section-title">Model Registry</div>
+      <div class="model-info-grid" id="model-info-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+  </main><!-- /main-content -->
+</div><!-- /app -->
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

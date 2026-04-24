@@ -1,0 +1,22 @@
+artifact_path: file:D:/BehaviorPredictionSystem/mlruns/1/models/m-4d935dd80cf946d69a111e8822516b1d/artifacts
+flavors:
+  python_function:
+    data: model.ubj
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.xgboost
+    python_version: 3.14.2
+  xgboost:
+    code: null
+    data: model.ubj
+    model_class: xgboost.sklearn.XGBClassifier
+    model_format: ubj
+    xgb_version: 3.2.0
+mlflow_version: 3.11.1
+model_id: m-4d935dd80cf946d69a111e8822516b1d
+model_size_bytes: 233114
+model_uuid: m-4d935dd80cf946d69a111e8822516b1d
+prompts: null
+run_id: 66fb87aa31ed47dbbad6b8a2d6f966fc
+utc_time_created: '2026-04-24 04:39:18.897054'
