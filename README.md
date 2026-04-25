@@ -55,45 +55,6 @@ python scripts/start_all.py
 | POST | `/ingest/batch` | Ingest event batch |
 | POST | `/ingest/csv` | Upload CSV file |
 
-## Project Structure
-
-```
-BehaviorPredictionSystem/
-├── config.py                    # Central configuration
-├── requirements.txt
-├── src/
-│   ├── data_ingestion/
-│   │   ├── simulator.py         # Synthetic data generator
-│   │   └── ingestion_api.py     # FastAPI ingestion router
-│   ├── pipeline/
-│   │   ├── db.py                # SQLAlchemy models (SQLite/PostgreSQL)
-│   │   ├── feature_engineering.py  # RFM, session, rolling features
-│   │   └── etl_flow.py          # Prefect ETL flow
-│   ├── model/
-│   │   ├── train.py             # XGBoost + Optuna training
-│   │   ├── evaluate.py          # Metrics evaluation
-│   │   └── predict.py           # Inference engine
-│   ├── mlops/
-│   │   ├── tracking.py          # MLflow helpers
-│   │   ├── registry.py          # Model versioning
-│   │   ├── drift.py             # PSI + KS drift detection
-│   │   └── retrain.py           # Auto-retrain trigger
-│   └── api/
-│       ├── main.py              # FastAPI application
-│       ├── schemas.py           # Pydantic models
-│       └── middleware.py        # CORS + logging
-├── dashboard/
-│   ├── index.html               # Dashboard UI
-│   ├── index.css                # Glassmorphism design
-│   └── app.js                   # Polling + charts
-├── scripts/
-│   ├── seed_data.py             # Generate initial data
-│   ├── run_pipeline.py          # Train + promote models
-│   └── start_all.py             # Launch everything
-└── data/
-    ├── raw/user_logs.parquet    # Raw simulated logs
-    └── processed/features.parquet  # Engineered features
-```
 
 ## ML Models
 
